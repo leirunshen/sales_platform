@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重置用户数据</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0088cc;
+            text-align: center;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .reset-btn {
+            background-color: #0088cc;
+            color: white;
+        }
+        .reset-btn:hover {
+            background-color: #006699;
+        }
+        .login-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .login-btn:hover {
+            background-color: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-left: 4px solid #0088cc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>重置用户数据</h1>
+        <p>点击下方按钮重置用户数据，确保默认用户账号可用：</p>
+        <button class="btn reset-btn" onclick="resetUsers()">重置用户数据</button>
+        <button class="btn login-btn" onclick="window.location.href='index.html'">返回登录页面</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function resetUsers() {
+            // 默认用户数据
+            const defaultUsers = [
+                {
+                    id: 1,
+                    username: 'admin',
+                    password: 'lrs123456',
+                    fullname: '管理员',
+                    email: 'leirunshen@aliyun.com',
+                    role: 'admin',
+                    status: 'active',
+                    created_at: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    username: 'user',
+                    password: 'password123',
+                    fullname: '普通用户',
+                    email: 'user@example.com',
+                    role: 'user',
+                    status: 'active',
+                    created_at: new Date().toISOString()
+                }
+            ];
+            
+            // 存储到localStorage
+            localStorage.setItem('users', JSON.stringify(defaultUsers));
+            localStorage.removeItem('currentUser');
+            
+            // 显示结果
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <h3>重置成功！</h3>
+                <p>默认用户账号已重置：</p>
+                <ul>
+                    <li>管理员：用户名 <strong>admin</strong>，密码 <strong>lrs123456</strong>，状态 <strong>已激活</strong></li>
+                    <li>普通用户：用户名 <strong>user</strong>，密码 <strong>password123</strong>，状态 <strong>已激活</strong></li>
+                </ul>
+                <p>现在可以返回登录页面使用这些账号登录系统。</p>
+            `;
+        }
+    </script>
+</body>
+</html>
