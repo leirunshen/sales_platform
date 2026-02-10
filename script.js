@@ -21,8 +21,65 @@ document.addEventListener('DOMContentLoaded', function() {
         mainPage.style.display = 'block';
     }
     
-    // Power BI 报表链接
-    const powerbiUrl = 'https://app.powerbi.com/view?r=eyJrIjoiYTcwOGRhMjMtZjEwMC00NmE3LWIyZmItZjEyYzNiYjE0ODQzIiwidCI6IjNiYzczNjFkLTgyNWUtNDUxMy04ZjYyLTI5NmU0ZDg5NzBjMSIsImMiOjEwfQ%3D%3D';
+    // Power BI 报表链接（添加参数隐藏底部导航栏和控件）
+    const powerbiUrl = 'https://app.powerbi.com/view?r=eyJrIjoiYTcwOGRhMjMtZjEwMC00NmE3LWIyZmItZjEyYzNiYjE0ODQzIiwidCI6IjNiYzczNjFkLTgyNWUtNDUxMy04ZjYyLTI5NmU0ZDg5NzBjMSIsImMiOjEwfQ%3D%3D&navContentPaneEnabled=false&filterPaneEnabled=false&pageView=fitToWidth';
+    
+    // 销售看板Power BI链接
+    const salesDashboardUrl = 'https://app.powerbi.com/view?r=eyJrIjoiODZkYjFhMTktMzcxYi00ZGRhLTllMmYtMTMyMmVjMzFlN2U5IiwidCI6IjNiYzczNjFkLTgyNWUtNDUxMy04ZjYyLTI5NmU0ZDg5NzBjMSIsImMiOjEwfQ%3D%3D&navContentPaneEnabled=false&filterPaneEnabled=false&pageView=fitToWidth';
+    
+    // 动态更新系统状态数据
+    function updateSystemStatus() {
+        // 在线用户数（显示为1，符合实际情况）
+        const onlineUsers = 1;
+        document.getElementById('online-users').textContent = onlineUsers;
+        
+        // 模拟今日访问数（随机在10-50之间，更符合实际情况）
+        const todayVisits = Math.floor(Math.random() * 41) + 10;
+        document.getElementById('today-visits').textContent = todayVisits;
+        
+        // 计算数据更新时间
+        function calculateDataUpdateTime() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            
+            // 如果当前时间早于10点，数据更新时间为昨天的10点
+            // 如果当前时间晚于或等于10点，数据更新时间为今天的10点
+            const updateDate = new Date();
+            if (currentHour < 10) {
+                updateDate.setDate(updateDate.getDate() - 1);
+            }
+            updateDate.setHours(10, 0, 0, 0);
+            
+            // 计算更新时间与当前时间的差值
+            const diffMs = now - updateDate;
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            
+            let updateText = '';
+            if (diffHours > 0) {
+                updateText = `${diffHours}小时前`;
+            } else if (diffMinutes > 0) {
+                updateText = `${diffMinutes}分钟前`;
+            } else {
+                updateText = '刚刚';
+            }
+            
+            // 格式化更新日期
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            const updateDateStr = updateDate.toLocaleDateString('zh-CN', options);
+            
+            return `${updateText} (${updateDateStr} 10:00 更新前一天数据)`;
+        }
+        
+        // 更新数据更新时间
+        document.getElementById('data-update').textContent = calculateDataUpdateTime();
+    }
+    
+    // 初始化更新系统状态
+    updateSystemStatus();
+    
+    // 每30秒更新一次系统状态
+    setInterval(updateSystemStatus, 30000);
     
     // 初始化用户数据
     function initUsers() {
@@ -171,32 +228,59 @@ document.addEventListener('DOMContentLoaded', function() {
         registerForm.reset();
     });
     
-    // 获取header元素
-    const header = document.querySelector('.header');
+    // 获取平台头部元素
+    const platformHeader = document.querySelector('.platform-header');
     
-    // 获取所有仪表盘按钮
-    const dashboardBtns = document.querySelectorAll('.dashboard-btn');
+    // 获取所有平台按钮
+    const platformBtns = document.querySelectorAll('.platform-btn');
     
-    // 为每个按钮添加点击事件
-    dashboardBtns.forEach(btn => {
+    // 获取所有卡片按钮
+    const cardBtns = document.querySelectorAll('.card-btn');
+    
+    // 显示 Power BI 容器并隐藏平台元素
+    function showPowerBI(url, title) {
+        powerbiContainer.style.display = 'block';
+        powerbiIframe.src = url;
+        platformHeader.style.display = 'none';
+        document.querySelector('.platform-content').style.display = 'none';
+        powerbiIframe.style.height = 'calc(100vh - 60px)';
+        powerbiIframe.style.overflow = 'hidden';
+        powerbiIframe.style.border = 'none';
+        // 更新报表标题
+        document.querySelector('.report-title').textContent = title;
+    }
+    
+    // 处理按钮点击事件的通用函数
+    function handleButtonClick(btn) {
+        if (btn.classList.contains('home-btn')) {
+            // 首页按钮，显示首页内容
+            document.getElementById('home-content').style.display = 'block';
+        } else if (btn.classList.contains('sales-btn')) {
+            // 销售看板按钮，使用销售看板链接
+            showPowerBI(salesDashboardUrl, '服装销售分析看板');
+        } else if (btn.classList.contains('marketing-btn')) {
+            // 推广看板按钮
+            showPowerBI(powerbiUrl, '服装推广分析看板');
+        } else if (btn.id === 'report-btn' || btn.classList.contains('report-btn')) {
+            // 查看报表按钮
+            showPowerBI(powerbiUrl, '服装数据分析看板');
+        } else if (btn.classList.contains('user-btn')) {
+            // 用户管理按钮，跳转到用户管理页面
+            window.location.href = 'user-management.html';
+        }
+    }
+    
+    // 为平台按钮添加点击事件
+    platformBtns.forEach(btn => {
         btn.addEventListener('click', function() {
-            // 如果是查看报表按钮
-            if (this.id === 'report-btn') {
-                // 显示 Power BI 容器
-                powerbiContainer.style.display = 'block';
-                // 设置 Power BI iframe 源
-                powerbiIframe.src = powerbiUrl;
-                // 隐藏所有仪表盘按钮
-                document.querySelector('.dashboard-buttons').style.display = 'none';
-                // 隐藏header
-                header.style.display = 'none';
-            } else if (this.classList.contains('user-btn')) {
-                // 用户管理按钮，跳转到用户管理页面
-                window.location.href = 'user-management.html';
-            } else {
-                // 其他按钮的功能（可以根据需要扩展）
-                alert('功能开发中：' + this.textContent);
-            }
+            handleButtonClick(this);
+        });
+    });
+    
+    // 为卡片按钮添加点击事件
+    cardBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            handleButtonClick(this);
         });
     });
     
@@ -206,10 +290,12 @@ document.addEventListener('DOMContentLoaded', function() {
         powerbiContainer.style.display = 'none';
         // 清空 iframe 源
         powerbiIframe.src = '';
-        // 显示所有仪表盘按钮
-        document.querySelector('.dashboard-buttons').style.display = 'flex';
-        // 显示header
-        header.style.display = 'block';
+        // 显示平台头部
+        platformHeader.style.display = 'block';
+        // 显示平台内容区
+        document.querySelector('.platform-content').style.display = 'flex';
+        // 确保首页内容显示
+        document.getElementById('home-content').style.display = 'block';
     });
 });
 

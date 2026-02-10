@@ -9,7 +9,12 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #f5f5f5;
     color: #333;
-    overflow-x: hidden;
+    overflow: hidden;
+    width: 100vw;
+    min-height: 100vh;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
 }
 
 /* 东软蓝配色方案 - 浅色版 */
@@ -27,10 +32,14 @@ body {
 
 /* 页面容器 */
 .page {
+    width: 100vw;
     min-height: 100vh;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     position: relative;
+    padding: 0 50px;
+    box-sizing: border-box;
 }
 
 /* 背景设计 */
@@ -95,7 +104,7 @@ body::before {
 /* 登录页面样式 */
 .login-container {
     max-width: 420px;
-    margin: 100px auto;
+    margin: auto;
     padding: 48px;
     background-color: var(--white);
     border-radius: 12px;
@@ -103,6 +112,9 @@ body::before {
     text-align: center;
     transform: translateY(0);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .login-container:hover {
@@ -253,9 +265,24 @@ body::before {
 
 .main-content {
     flex: 1;
-    padding: 60px 40px;
+    padding: 60px 0 0 0;
     text-align: center;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+}
+
+/* 确保平台内容区没有底部留白 */
+.platform-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    position: relative;
+    margin: 0;
 }
 
 .dashboard-buttons {
@@ -347,23 +374,43 @@ body::before {
     box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
 }
 
-/* Power BI 容器样式 */
+/* Power BI 容器样式 - 修正版 */
 #powerbi-container {
-    margin-top: 0;
-    width: 100%;
-    height: 1800px;
-    overflow: auto;
-    position: relative;
+    margin: 0;           /* 确保为0 */
+    padding: 0;          /* 确保为0 */
+    width: 100vw;        /* 使用视口宽度 */
+    height: 100vh;       /* 使用视口高度 */
+    overflow: hidden;
+    position: fixed;      /* 固定定位到视口 */
+    top: 0;              /* 贴紧顶部 */
+    left: 0;             /* 贴紧左侧 */
+    z-index: 1000;       /* 确保在最上层 */
+    background: white;   /* 白色背景 */
+    display: none;       /* 默认隐藏，通过JS控制 */
+    border: none;        /* 移除边框 */
 }
 
-/* 报表头部样式 */
+/* 确保Power BI容器与页面对齐 */
+#powerbi-container .report-header {
+    margin: 0 -50px;
+    padding: 15px 70px;
+}
+
+#powerbi-container #powerbi-iframe {
+    width: 100%;
+    height: calc(100vh - 70px);
+    border: none;
+    display: block;
+}
+
+/* 报表头部样式 - 保持不变 */
 .report-header {
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0;
     padding: 15px 20px;
-    position: sticky;
+    position: sticky;    /* 可以改为 fixed 效果更好 */
     top: 0;
     left: 0;
     right: 0;
@@ -371,6 +418,14 @@ body::before {
     border-bottom: 1px solid var(--border-color);
     z-index: 100;
     height: 70px;
+    width: 100%;
+}
+
+/* 如果希望头部也固定 */
+.report-header.fixed {
+    position: fixed;    /* 可选：让头部也固定 */
+    top: 0;
+    width: 100%;
 }
 
 .back-arrow {
@@ -378,14 +433,14 @@ body::before {
     left: 20px;
     top: 15px;
     transform: none;
-    width: 40px;
+    width: 80px;
     height: 40px;
     background-color: var(--neusoft-blue);
     color: var(--white);
     border: none;
-    border-radius: 8px;
-    font-size: 24px;
-    font-weight: 900;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     display: flex;
@@ -393,6 +448,7 @@ body::before {
     justify-content: center;
     box-shadow: 0 3px 12px rgba(0, 136, 204, 0.25);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    letter-spacing: 0.5px;
 }
 
 .back-arrow:hover {
@@ -403,20 +459,20 @@ body::before {
 
 .report-title {
     color: var(--neusoft-blue);
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 600;
     margin: 0;
     text-align: center;
     letter-spacing: -0.5px;
+    max-width: 500px;
 }
 
+/* 调整 iframe 高度计算 */
 #powerbi-iframe {
     width: 100%;
-    height: calc(100% - 100px);
+    height: calc(100vh + 50px - 70px); /* 减去头部高度，加上增加的50px */
     border: none;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-    transition: all 0.3s ease;
+    display: block;     /* 确保是块级元素 */
 }
 
 #powerbi-iframe:hover {
@@ -424,9 +480,40 @@ body::before {
 }
 
 /* 响应式设计 */
+@media (max-width: 1920px) {
+    body {
+        width: 100vw;
+        height: 100vh;
+    }
+    
+    .page {
+        width: 100vw;
+        height: 100vh;
+        padding: 0 50px;
+    }
+    
+    .login-container {
+        margin: auto;
+    }
+    
+    .main-content {
+        padding: 60px 0;
+    }
+    
+    #powerbi-container {
+        width: 100vw;
+        height: 100vh;
+    }
+    
+    #powerbi-iframe {
+        width: 100%;
+        height: calc(100vh - 70px);
+    }
+}
+
 @media (max-width: 768px) {
     .login-container {
-        margin: 60px auto;
+        margin: auto;
         padding: 36px;
         max-width: 90%;
     }
@@ -471,11 +558,11 @@ body::before {
     }
 
     #powerbi-container {
-        height: calc(100vh - 50px);
+        height: 100vh;
     }
 
     #powerbi-iframe {
-        height: calc(100% - 70px);
+        height: calc(100vh - 70px);
     }
 
     .back-btn {
@@ -486,7 +573,7 @@ body::before {
 
 @media (max-width: 480px) {
     .login-container {
-        margin: 40px auto;
+        margin: auto;
         padding: 28px;
     }
 
@@ -520,11 +607,11 @@ body::before {
     }
 
     #powerbi-container {
-        height: calc(100vh - 40px);
+        height: 100vh;
     }
 
     #powerbi-iframe {
-        height: calc(100% - 60px);
+        height: calc(100vh - 60px);
     }
 
     .back-btn {
